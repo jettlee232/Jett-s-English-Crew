@@ -205,6 +205,22 @@
             text-wrap: balance;
         }
 
+        /* 현장 스터디용 4쪽 맞춤 — fitFullEdition() 이 화면 폭과 상관없이 A4 크기로 재고, 넘치는 쪽만 --fit-zoom 으로 축소 */
+        .a4-page-sheet .sheet-content {
+            zoom: var(--fit-zoom, 1);
+        }
+        #printPreviewContainer.a4-measuring .a4-page-sheet {
+            width: 210mm !important;
+            max-width: none !important;
+            height: 297mm !important;
+            min-height: 297mm !important;
+            max-height: 297mm !important;
+            padding: 13mm 16mm 12mm 16mm !important;
+        }
+        #printPreviewContainer.a4-measuring .a4-page-sheet .sheet-content {
+            zoom: var(--fit-zoom, 1) !important;
+        }
+
         /* 미니멀 영작 필기 라인 (흑백 인쇄 시 선명하게 보이는 줄노트 라인) */
         .clean-writing-card {
             padding-bottom: 2px;
@@ -287,6 +303,11 @@
 
         /* 모바일 화면 뷰 최적화 (읽기 편한 카드형 뷰) */
         @media screen and (max-width: 768px) {
+            /* 폰 카드 뷰는 높이 제한이 없으니 4쪽 맞춤 축소를 쓰지 않는다 (인쇄·A4 측정 때는 위 규칙이 이김) */
+            .a4-page-sheet .sheet-content {
+                zoom: 1 !important;
+            }
+
             .a4-page-sheet {
                 width: 100% !important;
                 max-width: 100% !important;
@@ -496,7 +517,7 @@
                 <div class="leading-tight min-w-0">
                     <h1 class="text-sm font-bold text-white flex items-center gap-1.5 min-w-0">
                         <span id="headerBrandTitle" class="truncate">워크시트 스튜디오</span>
-                        <span id="headerEditionBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 whitespace-nowrap">현장 스터디용 (6p)</span>
+                        <span id="headerEditionBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 whitespace-nowrap">현장 스터디용 (4p)</span>
                     </h1>
                 </div>
             </div>
@@ -504,8 +525,8 @@
 
         <!-- Center: Material Edition Switcher (Full vs Teaser Preview) -->
         <div id="editionSwitcherNav" class="flex items-center gap-1 bg-studio-bg p-1 rounded-xl border border-studio-border shrink-0">
-            <button id="btnEditionFull" onclick="setMaterialEdition('full')" class="edition-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow whitespace-nowrap" title="표지, 웜업, 지문, 내용, 어휘, 영작, 토론 전체 포함">
-                <i class="fa-solid fa-book-open mr-1"></i>현장 스터디용 (6p)
+            <button id="btnEditionFull" onclick="setMaterialEdition('full')" class="edition-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow whitespace-nowrap" title="토픽, 웜업, 지문, 내용, 어휘, 영작, 토론 전체 포함 (양면 2장)">
+                <i class="fa-solid fa-book-open mr-1"></i>현장 스터디용 (4p)
             </button>
             <button id="btnEditionTeaser" onclick="setMaterialEdition('teaser')" class="edition-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-amber-300 transition whitespace-nowrap" title="질문 스포 방지: 타이틀, 지문 완독, 어휘/표현만 2페이지 제공">
                 <i class="fa-solid fa-file-lines mr-1 text-amber-400"></i>사전 예습용 (2p)
@@ -532,7 +553,7 @@
             </button>
             <button id="btnPrintMainBtn" onclick="triggerA4Print()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-blue-500/25 border border-blue-400/30 active:scale-95 transition cursor-pointer whitespace-nowrap">
                 <i class="fa-solid fa-print text-sm"></i>
-                <span id="printBtnLabel">PDF 인쇄 (6p)</span>
+                <span id="printBtnLabel">PDF 인쇄 (4p)</span>
             </button>
         </div>
     </header>
@@ -555,7 +576,7 @@
                             <span>교재 모드</span>
                         </label>
                         <select id="editionSelector" onchange="setMaterialEdition(this.value)" class="w-full bg-studio-bg border border-emerald-500/50 text-emerald-200 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-emerald-400">
-                            <option value="full" selected>현장 스터디용 (6p)</option>
+                            <option value="full" selected>현장 스터디용 (4p)</option>
                             <option value="teaser">사전 예습용 (2p)</option>
                         </select>
                     </div>
@@ -613,7 +634,7 @@
                 </div>
 
                 <div class="flex-1 relative">
-                    <textarea id="markdownInput" oninput="debounceRender()" class="w-full h-full bg-[#0a0b10] border border-studio-border focus:border-blue-500 rounded-xl p-3 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none resize-none leading-relaxed select-text" placeholder="여기에 Gems에서 생성된 마크다운 전문을 붙여넣으세요. 상단 모드(현장 스터디용 6p / 사전 예습용 2p)에 따라 실시간으로 완벽하게 자동 조판됩니다."></textarea>
+                    <textarea id="markdownInput" oninput="debounceRender()" class="w-full h-full bg-[#0a0b10] border border-studio-border focus:border-blue-500 rounded-xl p-3 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none resize-none leading-relaxed select-text" placeholder="여기에 Gems에서 생성된 마크다운 전문을 붙여넣으세요. 상단 모드(현장 스터디용 4p / 사전 예습용 2p)에 따라 실시간으로 완벽하게 자동 조판됩니다."></textarea>
                 </div>
 
                 <!-- Edition Mode Guide Box -->
@@ -621,22 +642,18 @@
                     <div class="font-bold text-emerald-400 flex items-center justify-between">
                         <div class="flex items-center gap-1">
                             <i class="fa-solid fa-book-open"></i>
-                            <span id="guideBoxTitle">현장 스터디용 (양면 3장 / 6페이지)</span>
+                            <span id="guideBoxTitle">현장 스터디용 (양면 2장 / 4페이지)</span>
                         </div>
-                        <span id="guideBoxBadge" class="text-[10px] text-zinc-400 font-mono">Total 6 Pages</span>
+                        <span id="guideBoxBadge" class="text-[10px] text-zinc-400 font-mono">Total 4 Pages</span>
                     </div>
-                    <div id="guideBoxContent" class="grid grid-cols-3 gap-1.5 text-[10px] text-zinc-300 font-medium text-center pt-0.5">
+                    <div id="guideBoxContent" class="grid grid-cols-2 gap-1.5 text-[10px] text-zinc-300 font-medium text-center pt-0.5">
                         <div class="bg-zinc-800/80 p-1.5 rounded border border-zinc-700/50">
                             <span class="text-amber-300 font-bold block">1장 (앞/뒤)</span>
-                            <span>P1. 클린 표지<br>P2. 웜업+지문 1부</span>
+                            <span>P1. 토픽+웜업+지문 1부<br>P2. 지문 2부+내용 파악</span>
                         </div>
                         <div class="bg-zinc-800/80 p-1.5 rounded border border-zinc-700/50">
                             <span class="text-amber-300 font-bold block">2장 (앞/뒤)</span>
-                            <span>P3. 지문 2부 완독<br>P4. 내용+어휘</span>
-                        </div>
-                        <div class="bg-zinc-800/80 p-1.5 rounded border border-zinc-700/50">
-                            <span class="text-amber-300 font-bold block">3장 (앞/뒤)</span>
-                            <span>P5. 큰 글씨 영작<br>P6. 토론 8문항</span>
+                            <span>P3. 어휘·표현+영작<br>P4. 토론 질문</span>
                         </div>
                     </div>
                 </div>
@@ -650,7 +667,7 @@
             <div class="no-print sticky top-0 z-20 mb-4 px-4 py-2 rounded-2xl bg-studio-panel/90 backdrop-blur-md border border-studio-border shadow-2xl flex items-center gap-3 text-xs">
                 <span class="font-bold text-zinc-300 flex items-center gap-1.5">
                     <i class="fa-solid fa-file-lines text-blue-400"></i>
-                    <span id="previewBarTitle">현장 스터디용 (6p)</span>
+                    <span id="previewBarTitle">현장 스터디용 (4p)</span>
                 </span>
                 <div class="h-3 w-px bg-studio-border"></div>
                 <div class="flex items-center gap-1 text-zinc-400">
@@ -665,7 +682,7 @@
                 <div class="h-3 w-px bg-studio-border"></div>
                 <button onclick="triggerA4Print()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition flex items-center gap-1.5 shadow-md shadow-blue-500/20 cursor-pointer">
                     <i class="fa-solid fa-print"></i>
-                    <span id="previewBarPrintBtn">PDF 인쇄 (6p)</span>
+                    <span id="previewBarPrintBtn">PDF 인쇄 (4p)</span>
                 </button>
             </div>
 
@@ -676,7 +693,7 @@
         </main>
     </div>
 
-    <!-- JAVASCRIPT: MASTER PARSER & DUAL EDITION ENGINE (FULL 6P vs TEASER 2P) -->
+    <!-- JAVASCRIPT: MASTER PARSER & DUAL EDITION ENGINE (FULL 4P vs TEASER 2P) -->
     <script>
         let currentZoom = 1.0;
         let currentEdition = 'full'; // 'full' or 'teaser'
@@ -688,7 +705,7 @@
             document.getElementById('printPreviewContainer').style.transform = `scale(${currentZoom})`;
         }
 
-        // Switch Material Edition (Full 6P vs Teaser 2P)
+        // Switch Material Edition (Full 4P vs Teaser 2P)
         function setMaterialEdition(edition) {
             currentEdition = edition;
             
@@ -708,25 +725,21 @@
                 btnFull.className = "edition-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow whitespace-nowrap";
                 btnTeaser.className = "edition-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-amber-300 transition whitespace-nowrap";
                 headerBadge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 whitespace-nowrap";
-                headerBadge.innerText = "현장 스터디용 (6p)";
-                printBtnLabel.innerText = "PDF 인쇄 (6p)";
-                previewBarTitle.innerText = "현장 스터디용 (6p)";
-                previewBarPrintBtn.innerText = "PDF 인쇄 (6p)";
+                headerBadge.innerText = "현장 스터디용 (4p)";
+                printBtnLabel.innerText = "PDF 인쇄 (4p)";
+                previewBarTitle.innerText = "현장 스터디용 (4p)";
+                previewBarPrintBtn.innerText = "PDF 인쇄 (4p)";
                 
-                guideTitle.innerText = "현장 스터디용 (양면 3장 / 6페이지)";
-                guideBadge.innerText = "Total 6 Pages";
+                guideTitle.innerText = "현장 스터디용 (양면 2장 / 4페이지)";
+                guideBadge.innerText = "Total 4 Pages";
                 guideContent.innerHTML = `
                     <div class="bg-zinc-800/80 p-1.5 rounded border border-zinc-700/50">
                         <span class="text-amber-300 font-bold block">1장 (앞/뒤)</span>
-                        <span>P1. 클린 표지<br>P2. 웜업+지문 1부</span>
+                        <span>P1. 토픽+웜업+지문 1부<br>P2. 지문 2부+내용 파악</span>
                     </div>
                     <div class="bg-zinc-800/80 p-1.5 rounded border border-zinc-700/50">
                         <span class="text-amber-300 font-bold block">2장 (앞/뒤)</span>
-                        <span>P3. 지문 2부 완독<br>P4. 내용+어휘</span>
-                    </div>
-                    <div class="bg-zinc-800/80 p-1.5 rounded border border-zinc-700/50">
-                        <span class="text-amber-300 font-bold block">3장 (앞/뒤)</span>
-                        <span>P5. 큰 글씨 영작<br>P6. 토론 8문항</span>
+                        <span>P3. 어휘·표현+영작<br>P4. 토론 질문</span>
                     </div>
                 `;
             } else {
@@ -741,7 +754,7 @@
                 guideTitle.innerText = "사전 예습용 (양면 1장 / 2페이지 완결)";
                 guideBadge.innerText = "Total 2 Pages";
                 guideContent.innerHTML = `
-                    <div class="bg-zinc-800/80 p-2 rounded border border-amber-500/40 col-span-3 text-left space-y-1">
+                    <div class="bg-zinc-800/80 p-2 rounded border border-amber-500/40 col-span-2 text-left space-y-1">
                         <div class="flex items-center justify-between text-amber-300 font-bold">
                             <span>양면 1장 완결 (1P 가득 채움 & 2P 여유 조판)</span>
                             <span class="text-emerald-400 font-mono">Sheet 1</span>
@@ -767,6 +780,7 @@
             sheets.forEach(s => {
                 s.style.fontSize = `calc(10pt * ${val})`;
             });
+            if (currentEdition === 'full') fitFullEdition(document.getElementById('printPreviewContainer'));
         }
 
         // Print Trigger with safe zoom reset and restoration
@@ -1166,7 +1180,7 @@
         }
 
         // ========================================================
-        // 🎨 RENDER ENGINE (DYNAMIC: FULL 6P VS TEASER PREVIEW 2P)
+        // 🎨 RENDER ENGINE (DYNAMIC: FULL 4P VS TEASER PREVIEW 2P)
         // ========================================================
         function renderLivePreview() {
             const rawMd = document.getElementById('markdownInput').value;
@@ -1443,40 +1457,11 @@
             }
 
             // ========================================================
-            // 📘 EDITION 1: FULL 6-PAGE WORKSHEET (STUDY ON-SITE)
+            // 📘 EDITION 1: FULL 4-PAGE WORKSHEET (STUDY ON-SITE · 양면 2장)
+            //   P1 토픽 띠 + 웜업 + 지문 앞부분 / P2 지문 나머지 + 내용 파악
+            //   P3 어휘·표현 + 쉬는 시간 + 영작 / P4 토론
+            //   지문을 1·2쪽에 몇 단락씩 나눌지와 글자 크기는 그린 뒤 fitFullEdition() 이 실제 높이를 재서 정한다.
             // ========================================================
-            
-            // Intelligent Adaptive Paragraph Split for P2 & P3 (Guarantees Perfect 6 Pages)
-            let splitIndex = 5;
-            if (totalParas <= 6) splitIndex = 2;
-            else if (totalParas <= 8) splitIndex = 3;
-            else if (totalParas <= 10) splitIndex = 4;
-            else if (totalParas <= 12) splitIndex = 5; // Standard 12-para TED
-            else if (totalParas <= 14) splitIndex = 6;
-            else if (totalParas <= 16) splitIndex = 7;
-            else splitIndex = Math.ceil(totalParas * 0.42);
-
-            const page2Paras = data.readingParagraphs.slice(0, splitIndex);
-            const page3Paras = data.readingParagraphs.slice(splitIndex);
-
-            // Adaptive Script Typography for P2 & P3 based on paragraph count & text density
-            let p2Chars = 0;
-            page2Paras.forEach(p => p2Chars += p.content.length);
-            let p3Chars = 0;
-            page3Paras.forEach(p => p3Chars += p.content.length);
-
-            let fullP2FontSize = "11.2pt";
-            let fullP2LineHeight = "1.74";
-            let fullP3FontSize = "11.6pt";
-            let fullP3LineHeight = "1.78";
-
-            if (p2Chars > 2200) { fullP2FontSize = "9.8pt"; fullP2LineHeight = "1.56"; }
-            else if (p2Chars > 1600) { fullP2FontSize = "10.4pt"; fullP2LineHeight = "1.65"; }
-            else if (p2Chars > 1100) { fullP2FontSize = "10.8pt"; fullP2LineHeight = "1.70"; }
-
-            if (p3Chars > 2600) { fullP3FontSize = "10.0pt"; fullP3LineHeight = "1.56"; }
-            else if (p3Chars > 1800) { fullP3FontSize = "10.8pt"; fullP3LineHeight = "1.68"; }
-            else if (p3Chars > 1200) { fullP3FontSize = "11.4pt"; fullP3LineHeight = "1.75"; }
 
             // Dynamic continuous numbering for Discussion Questions (1 to N)
             let runningDiscNum = 1;
@@ -1486,7 +1471,7 @@
             const partD_Questions = data.discussionParts.partD.questions.map(q => ({ num: runningDiscNum++, text: q.text }));
             const totalDiscQCount = runningDiscNum - 1;
 
-            // Adaptive Discussion Layout Spacing for P6
+            // Adaptive Discussion Layout Spacing for P4
             let discSpaceClass = "space-y-4";
             let discQSizeClass = "text-[11pt]";
             let discQLineHeight = "leading-[1.68]";
@@ -1501,85 +1486,84 @@
                 discQLineHeight = "leading-[1.58]";
             }
 
-            let html = `
-            <!-- ================= PAGE 1 : COVER (CLEAN MONOGRAPH) ================= -->
-            <div class="a4-page-sheet flex flex-col justify-between items-center text-center p-8 sm:p-12">
-                <img src="logo.png" class="watermark-layer" alt="Watermark">
+            const readingParaHtml = (p) => `
+                <p class="text-left font-medium">
+                    <span class="font-mono font-black text-[9pt] text-gray-900 mr-1.5">[${p.num}]</span>
+                    ${formatAnnotatedText(p.content)}
+                </p>`;
 
-                <!-- Cover Top Minimal Header (Clean Floating Typography) -->
-                <div class="w-full flex items-center justify-between text-[8.5pt] font-mono tracking-widest text-gray-600 uppercase font-semibold">
-                    <span>SEONGBUK ADVANCED ENGLISH CONVERSATION</span>
-                    <span class="font-bold text-gray-900">STUDY WORKBOOK</span>
-                </div>
-
-                <!-- Cover Middle : Hero Logo & Topic Presentation -->
-                <div class="w-full my-auto space-y-10 max-w-lg">
-                    
-                    <!-- Grand Hero Logo -->
-                    <div class="py-2">
-                        <img src="logo.png" alt="성북구 중상급 영어회화 로고" class="h-36 sm:h-44 w-auto object-contain mx-auto drop-shadow-sm">
-                    </div>
-
-                    <!-- Topic Title & Overview (Pure Typographic Art) -->
-                    <div class="space-y-3 px-2 w-full">
-                        <div class="text-[8pt] font-bold text-gray-600 tracking-[0.25em] font-mono uppercase">
-                            THIS WEEK'S TOPIC
-                        </div>
-                        <h1 class="text-2xl sm:text-3xl font-black text-gray-950 tracking-tight leading-snug break-keep text-balance max-w-lg mx-auto">
-                            ${data.title}
-                        </h1>
-                        ${data.overview ? `
-                        <div class="bg-gray-50/90 border border-gray-300 rounded-xl p-3.5 text-left max-w-md mx-auto shadow-sm">
-                            <p class="text-[9.2pt] text-gray-800 leading-relaxed font-kr font-normal break-keep">
-                                ${data.overview}
-                            </p>
-                        </div>` : ''}
-                    </div>
-
-                    <!-- Clean Member & Date Input -->
-                    <div class="grid grid-cols-2 gap-8 text-left pt-6 max-w-md mx-auto w-full">
-                        <div class="space-y-1">
-                            <span class="text-gray-600 font-mono text-[8pt] tracking-wider uppercase block font-bold">MEMBER</span>
-                            <div class="border-b border-gray-400 h-6"></div>
-                        </div>
-                        <div class="space-y-1">
-                            <span class="text-gray-600 font-mono text-[8pt] tracking-wider uppercase block font-bold">TABLE / DATE</span>
-                            <div class="border-b border-gray-400 h-6"></div>
-                        </div>
-                    </div>
-
-                    <!-- Clean Simple Intro Note (Kiosk Check-in Notice) -->
-                    <div class="pt-2 text-center">
-                        <p class="text-[8.5pt] text-gray-600 font-medium font-kr">
-                            오전 10시 전 음료와 함께 현장 키오스크를 터치해주시면 당근 1개가 적립됩니다! 오늘도 반갑습니다😁
-                        </p>
-                    </div>
-
-                </div>
-
-                <!-- Cover Bottom Footer -->
-                <div class="w-full flex items-center justify-between text-[8pt] text-gray-600 font-mono font-medium">
-                    <span>SEONGBUK STUDY CREW</span>
-                    <span class="font-bold text-gray-800">01</span>
-                </div>
-            </div>
-
-            <!-- ================= PAGE 2 : WARM-UP & READING 1 ================= -->
-            <div class="a4-page-sheet">
-                <img src="logo.png" class="watermark-layer" alt="Watermark">
-
+            const runningHeader = (label) => `
                 <div class="sheet-running-header">
                     <div class="flex items-center gap-2">
-                        <span>SESSION 1 • Warm-up & Reading (Part 1)</span>
+                        <span>${label}</span>
                     </div>
                     <div class="text-[7.5pt] text-gray-600 font-mono font-bold">
                         SEONGBUK ADVANCED ENGLISH
                     </div>
-                </div>
+                </div>`;
+
+            const runningFooter = (num) => `
+                <div class="sheet-running-footer">
+                    <span>SEONGBUK ADVANCED ENGLISH CREW</span>
+                    <span class="font-mono font-bold text-gray-700 text-[8.5pt]">${num}</span>
+                </div>`;
+
+            const discPart = (label, theme, questions) => questions.length > 0 ? `
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2 border-b border-gray-200 pb-1 mb-1.5">
+                                <span class="font-mono font-bold text-gray-700 text-[8.5pt] tracking-wider uppercase">${label}</span>
+                                <span class="text-gray-400 text-[8pt]">•</span>
+                                <span class="font-bold text-[10.5pt] text-gray-900">${theme}</span>
+                            </div>
+                            <div class="space-y-1.5 pt-0.5 pl-1">
+                                ${questions.map(q => `
+                                    <div class="${discQSizeClass} text-gray-950 ${discQLineHeight} font-semibold flex items-start gap-2.5">
+                                        <span class="font-mono font-black text-[11.5pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
+                                        <span>${q.text}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>` : '';
+
+            let html = `
+            <!-- ================= PAGE 1 : TOPIC BAND + WARM-UP + READING (PART 1) ================= -->
+            <div class="a4-page-sheet">
+                <img src="logo.png" class="watermark-layer" alt="Watermark">
+                ${runningHeader('SESSION 1 • Warm-up & Reading (Part 1)')}
 
                 <div class="sheet-content space-y-3 flex flex-col justify-between flex-1">
-                    
-                    <!-- 1. WARM-UP (Subtle Hairline Underline) -->
+
+                    <!-- 0. TOPIC BAND (예전 표지를 한 줄 띠로) -->
+                    <div class="shrink-0 space-y-2">
+                        <div class="flex items-end gap-5">
+                            <div class="flex-1 min-w-0 space-y-1">
+                                <img src="logo.png" alt="성북구 중상급 영어회화 로고" class="h-8 w-auto object-contain">
+                                <div class="text-[7.5pt] font-bold text-gray-600 tracking-[0.22em] font-mono uppercase pt-0.5">THIS WEEK'S TOPIC</div>
+                                <h1 class="text-[15pt] font-black text-gray-950 tracking-tight leading-snug break-keep">${data.title}</h1>
+                            </div>
+                            <div class="w-[46mm] shrink-0 space-y-2.5 pb-1">
+                                <div class="flex items-end gap-2">
+                                    <span class="text-gray-600 font-mono text-[7.5pt] tracking-wider uppercase font-bold shrink-0">MEMBER</span>
+                                    <div class="border-b border-gray-400 h-5 flex-1"></div>
+                                </div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-gray-600 font-mono text-[7.5pt] tracking-wider uppercase font-bold shrink-0">TABLE / DATE</span>
+                                    <div class="border-b border-gray-400 h-5 flex-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                        ${data.overview ? `
+                        <div class="bg-gray-50/90 border border-gray-300 rounded-lg px-3 py-1.5">
+                            <p class="text-[8.6pt] text-gray-800 leading-[1.55] font-kr font-normal break-keep">${data.overview}</p>
+                        </div>` : ''}
+                        <p class="text-[8pt] text-gray-600 font-medium font-kr">
+                            오전 10시 전 음료와 함께 현장 키오스크를 터치해주시면 당근 1개가 적립됩니다! 오늘도 반갑습니다😁
+                        </p>
+                    </div>
+
+                    <div class="border-t border-gray-300"></div>
+
+                    <!-- 1. WARM-UP -->
                     <div class="space-y-2 shrink-0">
                         <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-1.5">
                             <div class="flex items-center gap-2">
@@ -1588,9 +1572,9 @@
                             </div>
                             <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">15 MIN</span>
                         </div>
-                        <div class="space-y-2 pt-0.5 pl-1">
+                        <div class="space-y-1.5 pt-0.5 pl-1">
                             ${data.warmup.map(q => `
-                                <div class="flex items-start gap-2.5 text-[10.8pt] text-gray-950 leading-[1.60] font-semibold">
+                                <div class="flex items-start gap-2.5 text-[10.6pt] text-gray-950 leading-[1.55] font-semibold">
                                     <span class="font-mono font-black text-[11pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
                                     <span>${q.text}</span>
                                 </div>
@@ -1598,95 +1582,44 @@
                         </div>
                     </div>
 
-                    <!-- Divider between Warm-up and Reading with Comfortable Breathing Room -->
-                    <div class="border-t border-gray-300 my-1"></div>
-
-                    <!-- 2. INTENSIVE READING PART 1 (Subtle Hairline Underline & Box) -->
+                    <!-- 2. INTENSIVE READING PART 1 -->
                     <div class="space-y-2 flex-1 flex flex-col justify-between">
                         <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 shrink-0 mb-1">
                             <div class="flex items-center gap-2">
                                 <span class="sheet-num-badge">02</span>
-                                <h2 class="text-[12pt] font-black text-gray-950 tracking-tight">Intensive Reading <span class="text-[10pt] font-bold text-gray-700 ml-1">(지문 낭독 1부: [1]~[${page2Paras.length}] 단락)</span></h2>
+                                <h2 class="text-[12pt] font-black text-gray-950 tracking-tight">Intensive Reading <span class="text-[10pt] font-bold text-gray-700 ml-1">(지문 낭독 1부: <span data-read-range="1">[1]~[${totalParas}]</span> 단락)</span></h2>
                             </div>
                             <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">10 MIN</span>
                         </div>
-                        <div class="reading-script-box text-gray-950 space-y-2.5 flex-1 flex flex-col justify-between" style="font-size: ${fullP2FontSize}; line-height: ${fullP2LineHeight};">
-                            ${page2Paras.map(p => `
-                                <p class="text-left font-medium">
-                                    <span class="font-mono font-black text-[9pt] text-gray-900 mr-1.5">[${p.num}]</span>
-                                    ${formatAnnotatedText(p.content)}
-                                </p>
-                            `).join('')}
+                        <div data-read="1" class="reading-script-box text-gray-950 space-y-2.5 flex-1 flex flex-col justify-between">
+                            ${data.readingParagraphs.map(readingParaHtml).join('')}
                         </div>
                     </div>
 
                 </div>
-
-                <div class="sheet-running-footer">
-                    <span>SEONGBUK ADVANCED ENGLISH CREW</span>
-                    <span class="font-mono font-bold text-gray-700 text-[8.5pt]">02</span>
-                </div>
+                ${runningFooter('01')}
             </div>
 
-            <!-- ================= PAGE 3 : READING 2 FULL SCRIPT ================= -->
+            <!-- ================= PAGE 2 : READING (PART 2) + COMPREHENSION ================= -->
             <div class="a4-page-sheet">
                 <img src="logo.png" class="watermark-layer" alt="Watermark">
-
-                <div class="sheet-running-header">
-                    <div class="flex items-center gap-2">
-                        <span>SESSION 1 • Intensive Reading (Part 2)</span>
-                    </div>
-                    <div class="text-[7.5pt] text-gray-600 font-mono font-bold">
-                        SEONGBUK ADVANCED ENGLISH
-                    </div>
-                </div>
-
-                <div class="sheet-content space-y-3 flex flex-col justify-between flex-1">
-                    
-                    <!-- Subtle Hairline Header Underline -->
-                    <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 shrink-0 mb-1">
-                        <div class="flex items-center gap-2">
-                            <span class="sheet-num-badge">02</span>
-                            <h2 class="text-[12pt] font-black text-gray-950 tracking-tight">Intensive Reading <span class="text-[10pt] font-bold text-gray-700 ml-1">(지문 낭독 2부: [${splitIndex + 1}]~[${totalParas}] 완독)</span></h2>
-                        </div>
-                        <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">FULL SCRIPT</span>
-                    </div>
-
-                    <!-- Clean Script Container with Subtle Background Box & Compact Left Alignment -->
-                    <div class="reading-script-box text-gray-950 space-y-2.5 flex-1 flex flex-col justify-between pt-1" style="font-size: ${fullP3FontSize}; line-height: ${fullP3LineHeight};">
-                        ${page3Paras.map(p => `
-                            <p class="text-left font-medium">
-                                <span class="font-mono font-black text-[9pt] text-gray-900 mr-1.5">[${p.num}]</span>
-                                ${formatAnnotatedText(p.content)}
-                            </p>
-                        `).join('')}
-                    </div>
-
-                </div>
-
-                <div class="sheet-running-footer">
-                    <span>SEONGBUK ADVANCED ENGLISH CREW</span>
-                    <span class="font-mono font-bold text-gray-700 text-[8.5pt]">03</span>
-                </div>
-            </div>
-
-            <!-- ================= PAGE 4 : COMPREHENSION & VOCABULARY ================= -->
-            <div class="a4-page-sheet">
-                <img src="logo.png" class="watermark-layer" alt="Watermark">
-
-                <div class="sheet-running-header">
-                    <div class="flex items-center gap-2">
-                        <span>SESSION 1 • Comprehension & Vocabulary</span>
-                    </div>
-                    <div class="text-[7.5pt] text-gray-600 font-mono font-bold">
-                        SEONGBUK ADVANCED ENGLISH
-                    </div>
-                </div>
+                ${runningHeader('SESSION 1 • Reading (Part 2) & Comprehension')}
 
                 <div class="sheet-content space-y-4 flex flex-col justify-between flex-1">
-                    
-                    <!-- 3. COMPREHENSION CHECK (Subtle Hairline Underline) -->
-                    <div class="space-y-2">
+
+                    <div class="space-y-2 flex-1 flex flex-col justify-between">
+                        <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 shrink-0 mb-1">
+                            <div class="flex items-center gap-2">
+                                <span class="sheet-num-badge">02</span>
+                                <h2 class="text-[12pt] font-black text-gray-950 tracking-tight">Intensive Reading <span class="text-[10pt] font-bold text-gray-700 ml-1">(지문 낭독 2부: <span data-read-range="2"></span> 완독)</span></h2>
+                            </div>
+                            <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">FULL SCRIPT</span>
+                        </div>
+                        <div data-read="2" class="reading-script-box text-gray-950 space-y-2.5 flex-1 flex flex-col justify-between"></div>
+                    </div>
+
+                    <!-- 3. COMPREHENSION CHECK -->
+                    <div class="space-y-2 shrink-0">
                         <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-1.5">
                             <div class="flex items-center gap-2">
                                 <span class="sheet-num-badge">03</span>
@@ -1696,18 +1629,29 @@
                                 PARAPHRASE REQUIRED
                             </span>
                         </div>
-                        <div class="space-y-2 pt-0.5 pl-1">
+                        <div class="space-y-1.5 pt-0.5 pl-1">
                             ${data.comprehension.map(q => `
-                                <div class="flex items-start gap-2.5 text-[10.8pt] text-gray-950 leading-[1.62] font-semibold">
-                                    <span class="font-mono font-black text-[11.5pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
+                                <div class="flex items-start gap-2.5 text-[10.6pt] text-gray-950 leading-[1.55] font-semibold">
+                                    <span class="font-mono font-black text-[11pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
                                     <span>${q.text}</span>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
 
-                    <!-- 4 & 5. VOCABULARY & EXPRESSIONS (Subtle Hairline Header & Categories) -->
-                    <div class="space-y-2.5 pt-3">
+                </div>
+                ${runningFooter('02')}
+            </div>
+
+            <!-- ================= PAGE 3 : VOCABULARY + BREAK + WRITING ================= -->
+            <div class="a4-page-sheet">
+                <img src="logo.png" class="watermark-layer" alt="Watermark">
+                ${runningHeader('SESSION 1 → 2 • Vocabulary & Writing Build-up')}
+
+                <div class="sheet-content space-y-2.5 flex flex-col justify-between flex-1">
+
+                    <!-- 4 & 5. VOCABULARY & EXPRESSIONS -->
+                    <div class="space-y-2 shrink-0">
                         <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-1">
                             <div class="flex items-center gap-2">
                                 <span class="sheet-num-badge">04</span>
@@ -1716,11 +1660,8 @@
                             <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">10 MIN</span>
                         </div>
 
-                        <!-- 2-Column Simple Accent List -->
-                        <div class="grid grid-cols-2 gap-5 pt-1">
-                            
-                            <!-- Left Col: Vocabulary -->
-                            <div class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-5 pt-0.5">
+                            <div class="space-y-1.5">
                                 <div class="text-[10pt] font-black text-gray-950 border-b border-gray-200 pb-1 flex items-center gap-1.5">
                                     <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
                                     <span>Core Vocabulary (단어 3개)</span>
@@ -1735,19 +1676,18 @@
                                             ➔ ${v.meaning}
                                         </div>
                                         ${v.synonyms ? `
-                                        <div class="text-[8.5pt] text-gray-700">
+                                        <div class="text-[8.2pt] text-gray-700 leading-snug">
                                             <span class="font-bold text-gray-900">유의어:</span> ${v.synonyms}
                                         </div>` : ''}
                                         ${v.example ? `
-                                        <div class="text-[9pt] text-gray-700 italic pt-0.5 font-normal leading-snug">
+                                        <div class="text-[8.6pt] text-gray-700 italic font-normal leading-snug">
                                             "${v.example}"
                                         </div>` : ''}
                                     </div>
                                 `).join('')}
                             </div>
 
-                            <!-- Right Col: Expressions -->
-                            <div class="space-y-2.5">
+                            <div class="space-y-1.5">
                                 <div class="text-[10pt] font-black text-gray-950 border-b border-gray-200 pb-1 flex items-center gap-1.5">
                                     <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
                                     <span>Core Expressions (표현 3개)</span>
@@ -1762,102 +1702,64 @@
                                             ➔ ${e.meaning}
                                         </div>
                                         ${e.synonyms ? `
-                                        <div class="text-[8.5pt] text-gray-700">
+                                        <div class="text-[8.2pt] text-gray-700 leading-snug">
                                             <span class="font-bold text-gray-900">유사:</span> ${e.synonyms}
                                         </div>` : ''}
                                         ${e.example ? `
-                                        <div class="text-[9pt] text-gray-700 italic pt-0.5 font-normal leading-snug">
+                                        <div class="text-[8.6pt] text-gray-700 italic font-normal leading-snug">
                                             "${e.example}"
                                         </div>` : ''}
                                     </div>
                                 `).join('')}
                             </div>
-
                         </div>
                     </div>
 
-                    <!-- Clean Break Time Divider (Minimal Floating Pill) -->
-                    <div class="py-2 px-3 rounded-lg bg-gray-50 border border-gray-300 flex items-center justify-between text-gray-950 text-[9pt] font-bold mt-auto">
-                        <div class="flex items-center gap-2 font-mono text-[8pt] uppercase tracking-wider text-gray-700">
-                            <span>INTERMISSION & COFFEE BREAK</span>
-                        </div>
-                        <span class="font-mono text-[8pt] font-bold text-gray-600">10 MIN</span>
+                    <!-- Break Time Divider (얇은 점선 띠) -->
+                    <div class="flex items-center gap-2 text-[7.5pt] font-mono font-bold uppercase tracking-wider text-gray-700 shrink-0">
+                        <span class="flex-1 border-t border-dashed border-gray-400"></span>
+                        <span>☕ INTERMISSION & COFFEE BREAK · 10 MIN</span>
+                        <span class="flex-1 border-t border-dashed border-gray-400"></span>
                     </div>
 
-                </div>
-
-                <div class="sheet-running-footer">
-                    <span>SEONGBUK ADVANCED ENGLISH CREW</span>
-                    <span class="font-mono font-bold text-gray-700 text-[8.5pt]">04</span>
-                </div>
-            </div>
-
-            <!-- ================= PAGE 5 : WRITING BUILD-UP (SOFTENED Q1-Q5 BADGES) ================= -->
-            <div class="a4-page-sheet">
-                <img src="logo.png" class="watermark-layer" alt="Watermark">
-
-                <div class="sheet-running-header">
-                    <div class="flex items-center gap-2">
-                        <span>SESSION 2 • Writing Build-up</span>
-                    </div>
-                    <div class="text-[7.5pt] text-gray-600 font-mono font-bold">
-                        SEONGBUK ADVANCED ENGLISH
-                    </div>
-                </div>
-
-                <div class="sheet-content flex flex-col justify-between flex-1">
-                    
-                    <!-- Section Header with Subtle Hairline -->
-                    <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-3.5 shrink-0">
-                        <div class="flex items-center gap-2">
-                            <span class="sheet-num-badge">06</span>
-                            <h2 class="text-[12.5pt] font-black text-gray-950 tracking-tight">Writing Build-up <span class="text-[10pt] font-bold text-gray-700 ml-1">(배운 표현 활용 5문장 영작)</span></h2>
-                        </div>
-                        <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">20 MIN</span>
-                    </div>
-
-                    <!-- 5 Clean Writing Cards with Soft Typography Q-Numbers (No Heavy Black Block) -->
-                    <div class="space-y-3.5 flex-1 flex flex-col justify-between">
-                        ${data.writingList.map(w => `
-                            <div class="clean-writing-card pb-1 space-y-1">
-                                <div class="flex items-baseline gap-2">
-                                    <span class="font-mono font-black text-[10.5pt] text-gray-700 shrink-0">Q${w.num}.</span>
-                                    <span class="font-bold text-[10.5pt] text-gray-950 leading-snug break-keep flex-1">${w.korean}</span>
-                                </div>
-                                ${w.hint ? `
-                                <div class="pl-6 text-[8pt] text-gray-600 font-mono flex items-center gap-1 leading-tight">
-                                    <span class="font-bold text-gray-700">💡 Hint:</span>
-                                    <span class="text-gray-700">${w.hint}</span>
-                                </div>` : ''}
-                                <div class="clean-ruled-lines w-full pt-1"></div>
+                    <!-- 6. WRITING BUILD-UP -->
+                    <div class="flex-1 flex flex-col">
+                        <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-2 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="sheet-num-badge">06</span>
+                                <h2 class="text-[12pt] font-black text-gray-950 tracking-tight">Writing Build-up <span class="text-[10pt] font-bold text-gray-700 ml-1">(배운 표현 활용 5문장 영작)</span></h2>
                             </div>
-                        `).join('')}
+                            <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">20 MIN</span>
+                        </div>
+                        <div class="space-y-2 flex-1 flex flex-col justify-between">
+                            ${data.writingList.map(w => `
+                                <div class="clean-writing-card pb-1 space-y-1">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="font-mono font-black text-[10.5pt] text-gray-700 shrink-0">Q${w.num}.</span>
+                                        <span class="font-bold text-[10.5pt] text-gray-950 leading-snug break-keep flex-1">${w.korean}</span>
+                                    </div>
+                                    ${w.hint ? `
+                                    <div class="pl-6 text-[8pt] text-gray-600 font-mono flex items-center gap-1 leading-tight">
+                                        <span class="font-bold text-gray-700">💡 Hint:</span>
+                                        <span class="text-gray-700">${w.hint}</span>
+                                    </div>` : ''}
+                                    <div class="clean-ruled-lines w-full pt-1"></div>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
 
                 </div>
-
-                <div class="sheet-running-footer">
-                    <span>SEONGBUK ADVANCED ENGLISH CREW</span>
-                    <span class="font-mono font-bold text-gray-700 text-[8.5pt]">05</span>
-                </div>
+                ${runningFooter('03')}
             </div>
 
-            <!-- ================= PAGE 6 : IN-DEPTH DISCUSSION (SOFTENED PART A-D BADGES) ================= -->
+            <!-- ================= PAGE 4 : IN-DEPTH DISCUSSION ================= -->
             <div class="a4-page-sheet">
                 <img src="logo.png" class="watermark-layer" alt="Watermark">
-
-                <div class="sheet-running-header">
-                    <div class="flex items-center gap-2">
-                        <span>SESSION 2 • In-depth Discussion</span>
-                    </div>
-                    <div class="text-[7.5pt] text-gray-600 font-mono font-bold">
-                        SEONGBUK ADVANCED ENGLISH
-                    </div>
-                </div>
+                ${runningHeader('SESSION 2 • In-depth Discussion')}
 
                 <div class="sheet-content space-y-4 flex flex-col justify-between flex-1">
-                    
-                    <!-- Section Title Header with Subtle Hairline -->
+
                     <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-2 shrink-0">
                         <div class="flex items-center gap-2">
                             <span class="sheet-num-badge">07</span>
@@ -1866,84 +1768,13 @@
                         <span class="text-[8pt] font-mono font-bold text-gray-600 tracking-wider uppercase">30 MIN</span>
                     </div>
 
-                    <!-- 4 Clean Editorial Thematic Sections with Soft Minimalist PART Labels -->
                     <div class="${discSpaceClass} flex-1 flex flex-col justify-between pt-1">
-                        
-                        <!-- Part A -->
-                        ${partA_Questions.length > 0 ? `
-                        <div class="space-y-1.5">
-                            <div class="flex items-center gap-2 border-b border-gray-200 pb-1 mb-1.5">
-                                <span class="font-mono font-bold text-gray-700 text-[8.5pt] tracking-wider uppercase">PART A</span>
-                                <span class="text-gray-400 text-[8pt]">•</span>
-                                <span class="font-bold text-[10.5pt] text-gray-900">Personal Perspectives & Lifestyle</span>
-                            </div>
-                            <div class="space-y-1.5 pt-0.5 pl-1">
-                                ${partA_Questions.map(q => `
-                                    <div class="${discQSizeClass} text-gray-950 ${discQLineHeight} font-semibold flex items-start gap-2.5">
-                                        <span class="font-mono font-black text-[11.5pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
-                                        <span>${q.text}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>` : ''}
-
-                        <!-- Part B -->
-                        ${partB_Questions.length > 0 ? `
-                        <div class="space-y-1.5">
-                            <div class="flex items-center gap-2 border-b border-gray-200 pb-1 mb-1.5">
-                                <span class="font-mono font-bold text-gray-700 text-[8.5pt] tracking-wider uppercase">PART B</span>
-                                <span class="text-gray-400 text-[8pt]">•</span>
-                                <span class="font-bold text-[10.5pt] text-gray-900">Social Trends & Cultural Dynamics</span>
-                            </div>
-                            <div class="space-y-1.5 pt-0.5 pl-1">
-                                ${partB_Questions.map(q => `
-                                    <div class="${discQSizeClass} text-gray-950 ${discQLineHeight} font-semibold flex items-start gap-2.5">
-                                        <span class="font-mono font-black text-[11.5pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
-                                        <span>${q.text}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>` : ''}
-
-                        <!-- Part C -->
-                        ${partC_Questions.length > 0 ? `
-                        <div class="space-y-1.5">
-                            <div class="flex items-center gap-2 border-b border-gray-200 pb-1 mb-1.5">
-                                <span class="font-mono font-bold text-gray-700 text-[8.5pt] tracking-wider uppercase">PART C</span>
-                                <span class="text-gray-400 text-[8pt]">•</span>
-                                <span class="font-bold text-[10.5pt] text-gray-900">Thought Experiments & Hypothetical Scenarios</span>
-                            </div>
-                            <div class="space-y-1.5 pt-0.5 pl-1">
-                                ${partC_Questions.map(q => `
-                                    <div class="${discQSizeClass} text-gray-950 ${discQLineHeight} font-semibold flex items-start gap-2.5">
-                                        <span class="font-mono font-black text-[11.5pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
-                                        <span>${q.text}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>` : ''}
-
-                        <!-- Part D -->
-                        ${partD_Questions.length > 0 ? `
-                        <div class="space-y-1.5">
-                            <div class="flex items-center gap-2 border-b border-gray-200 pb-1 mb-1.5">
-                                <span class="font-mono font-bold text-gray-700 text-[8.5pt] tracking-wider uppercase">PART D</span>
-                                <span class="text-gray-400 text-[8pt]">•</span>
-                                <span class="font-bold text-[10.5pt] text-gray-900">Hard Debates & Ethical Dilemmas</span>
-                            </div>
-                            <div class="space-y-1.5 pt-0.5 pl-1">
-                                ${partD_Questions.map(q => `
-                                    <div class="${discQSizeClass} text-gray-950 ${discQLineHeight} font-semibold flex items-start gap-2.5">
-                                        <span class="font-mono font-black text-[11.5pt] text-gray-950 shrink-0 w-5">${q.num}.</span>
-                                        <span>${q.text}</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>` : ''}
-
+                        ${discPart('PART A', 'Personal Perspectives & Lifestyle', partA_Questions)}
+                        ${discPart('PART B', 'Social Trends & Cultural Dynamics', partB_Questions)}
+                        ${discPart('PART C', 'Thought Experiments & Hypothetical Scenarios', partC_Questions)}
+                        ${discPart('PART D', 'Hard Debates & Ethical Dilemmas', partD_Questions)}
                     </div>
 
-                    <!-- Clean Simple Outro (Floating Footer Note) -->
                     <div class="pt-3 mt-auto shrink-0 flex items-center justify-between text-[8.2pt] text-gray-600 font-medium border-t border-gray-300">
                         <div class="flex items-center gap-1.5">
                             <span>스터디 후기를 남겨주신 후, 현장 키오스크를 터치해주시면 당근 1개가 적립됩니다! 오늘도 반가웠습니다 😁</span>
@@ -1952,15 +1783,77 @@
                     </div>
 
                 </div>
-
-                <div class="sheet-running-footer">
-                    <span>SEONGBUK ADVANCED ENGLISH CREW</span>
-                    <span class="font-mono font-bold text-gray-700 text-[8.5pt]">06</span>
-                </div>
+                ${runningFooter('04')}
             </div>
             `;
 
             container.innerHTML = html;
+            fitFullEdition(container);
+            refitFullEditionSoon(); // Tailwind CDN 이 새 클래스(글자 크기 등) 규칙을 한 박자 늦게 넣으므로 그 뒤에 다시 잰다
+        }
+
+        // 글꼴(한글 글꼴은 글자 묶음별로 늦게 받아짐)·그림이 늦게 들어와 높이가 바뀌면 다시 맞추고, 인쇄 직전에도 한 번 더 맞춘다.
+        let refitTimer = null;
+        function refitFullEditionSoon() {
+            clearTimeout(refitTimer);
+            refitTimer = setTimeout(() => {
+                if (currentEdition === 'full') fitFullEdition(document.getElementById('printPreviewContainer'));
+            }, 120);
+        }
+        if (document.fonts) document.fonts.addEventListener('loadingdone', refitFullEditionSoon);
+        window.addEventListener('load', refitFullEditionSoon);
+        window.addEventListener('beforeprint', () => {
+            if (currentEdition === 'full') fitFullEdition(document.getElementById('printPreviewContainer'));
+        });
+
+        // 현장 스터디용 4쪽을 A4 한 장씩에 맞춘다 (화면 폭과 상관없이 A4 크기로 재서 정함).
+        //  1) 지문: 큰 글씨부터 시작해 1쪽에 들어가는 만큼 단락을 담고 나머지는 2쪽으로. 둘 다 들어갈 때까지 글씨를 0.2pt씩 줄인다.
+        //  2) 영작 줄: 3줄로 넘치면 2줄.
+        //  3) 그래도 넘치는 쪽은 그 쪽 내용 전체를 조금 축소 (최저 75%).
+        function fitFullEdition(container) {
+            const box1 = container.querySelector('[data-read="1"]');
+            const box2 = container.querySelector('[data-read="2"]');
+            if (!box1 || !box2) return;
+
+            container.classList.add('a4-measuring');
+            const sheets = [...container.querySelectorAll('.a4-page-sheet')];
+            sheets.forEach(s => s.style.removeProperty('--fit-zoom'));
+            const overflows = (s) => s.scrollHeight > s.clientHeight + 1;
+            const s1 = box1.closest('.a4-page-sheet');
+            const s2 = box2.closest('.a4-page-sheet');
+            const paras = [...box1.children, ...box2.children];
+
+            let split = paras.length;
+            for (let pt = 11.2; pt >= 9.19; pt -= 0.2) {
+                const lh = pt >= 10.6 ? 1.72 : pt >= 10 ? 1.64 : 1.56;
+                [box1, box2].forEach(b => { b.style.fontSize = pt.toFixed(1) + 'pt'; b.style.lineHeight = lh; });
+                paras.forEach(p => box1.appendChild(p));
+                split = paras.length;
+                while (split > 1 && overflows(s1)) {
+                    split--;
+                    box2.prepend(paras[split]);
+                }
+                if (!overflows(s1) && !overflows(s2)) break;
+            }
+            const numOf = (el) => (el.querySelector('span')?.textContent || '').trim();
+            const r1 = container.querySelector('[data-read-range="1"]');
+            const r2 = container.querySelector('[data-read-range="2"]');
+            if (r1) r1.textContent = `${numOf(paras[0])}~${numOf(paras[split - 1])}`;
+            if (r2) r2.textContent = split < paras.length ? `${numOf(paras[split])}~${numOf(paras[paras.length - 1])}` : '';
+
+            const ruled = [...container.querySelectorAll('.clean-ruled-lines')];
+            ruled.forEach(r => r.style.removeProperty('height'));
+            const writingSheet = ruled[0]?.closest('.a4-page-sheet');
+            if (writingSheet && overflows(writingSheet)) ruled.forEach(r => { r.style.height = '60px'; });
+
+            sheets.forEach(s => {
+                let zoom = 1;
+                while (overflows(s) && zoom > 0.76) {
+                    zoom -= 0.03;
+                    s.style.setProperty('--fit-zoom', zoom.toFixed(2));
+                }
+            });
+            container.classList.remove('a4-measuring');
         }
 
         // ========================================================
@@ -2365,7 +2258,7 @@
 
         function applyPublishedToReader(data) {
             if (!data || !data.markdown) return;
-            // 회원 리더 화면은 항상 사전 예습용(2p). 발행 판형이나 URL 파라미터로 6p를 열 수 없다.
+            // 회원 리더 화면은 항상 사전 예습용(2p). 발행 판형이나 URL 파라미터로 4p를 열 수 없다.
             // 리더 기기만 URL/발행 판형을 그대로 따른다.
             const targetEdition = isLeaderDevice()
                 ? (requestedEdition || data.edition || 'teaser')
@@ -2380,7 +2273,7 @@
                     badge.innerText = "사전 예습용 (2p)";
                     badge.className = "text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 whitespace-nowrap";
                 } else {
-                    badge.innerText = "현장 스터디용 (6p)";
+                    badge.innerText = "현장 스터디용 (4p)";
                     badge.className = "text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 whitespace-nowrap";
                 }
             }
