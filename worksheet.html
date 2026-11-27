@@ -941,6 +941,8 @@
                     partB: { title: 'Social Trends & Cultural Dynamics', questions: [] },
                     partC: { title: 'Thought Experiments & Hypothetical Scenarios', questions: [] },
                     partD: { title: 'Hard Debates & Ethical Dilemmas', questions: [] },
+                    // 주제와 상관없는 재밌는 질문(남는 시간용) — 옛 마크다운엔 없음
+                    partE: { title: '', questions: [] },
                 },
                 answerKey: []
             };
@@ -1143,12 +1145,17 @@
                 const partA_Block = text.match(/Part\s*A[\s\S]*?(?=Part\s*B|$)/i);
                 const partB_Block = text.match(/Part\s*B[\s\S]*?(?=Part\s*C|$)/i);
                 const partC_Block = text.match(/Part\s*C[\s\S]*?(?=Part\s*D|$)/i);
-                const partD_Block = text.match(/Part\s*D[\s\S]*?(?=\n---|\n###|$)/i);
+                const partD_Block = text.match(/Part\s*D[\s\S]*?(?=\n\s*\*{0,2}Part\s*E\b|\n---|\n###|$)/i);
+                const partE_Block = text.match(/\n\s*\*{0,2}Part\s*E\b([^\n]*)[\s\S]*?(?=\n---|\n###|$)/i);
 
                 if (partA_Block) data.discussionParts.partA.questions = parseQuestionsFromBlock(partA_Block[0]);
                 if (partB_Block) data.discussionParts.partB.questions = parseQuestionsFromBlock(partB_Block[0]);
                 if (partC_Block) data.discussionParts.partC.questions = parseQuestionsFromBlock(partC_Block[0]);
                 if (partD_Block) data.discussionParts.partD.questions = parseQuestionsFromBlock(partD_Block[0]);
+                if (partE_Block) {
+                    data.discussionParts.partE.title = partE_Block[1].replace(/\*\*/g, '').replace(/^[\s.:\-–—]+/, '').trim();
+                    data.discussionParts.partE.questions = parseQuestionsFromBlock(partE_Block[0]);
+                }
 
                 // Fallback: If no Part markers exist, extract all and distribute 2 questions per part
                 const totalExtracted = data.discussionParts.partA.questions.length + 
@@ -1470,6 +1477,8 @@
             const partC_Questions = data.discussionParts.partC.questions.map(q => ({ num: runningDiscNum++, text: q.text }));
             const partD_Questions = data.discussionParts.partD.questions.map(q => ({ num: runningDiscNum++, text: q.text }));
             const totalDiscQCount = runningDiscNum - 1;
+            const partE = data.discussionParts.partE || { title: '', questions: [] };
+            const partE_Questions = partE.questions.map(q => ({ num: runningDiscNum++, text: q.text }));
 
             // Adaptive Discussion Layout Spacing for P4
             let discSpaceClass = "space-y-4";
@@ -1775,6 +1784,25 @@
                         ${discPart('PART C', 'Thought Experiments & Hypothetical Scenarios', partC_Questions)}
                         ${discPart('PART D', 'Hard Debates & Ethical Dilemmas', partD_Questions)}
                     </div>
+
+                    ${partE_Questions.length > 0 ? `
+                    <!-- PART E : 주제와 상관없는 재밌는 질문 (남는 시간에) -->
+                    <div class="shrink-0 mt-3 border border-dashed border-gray-400 rounded-lg px-3 pt-2 pb-2.5 bg-gray-50">
+                        <div class="flex items-center gap-2 border-b border-gray-200 pb-1 mb-1.5">
+                            <span class="font-mono font-bold text-gray-700 text-[8.5pt] tracking-wider uppercase">PART E</span>
+                            <span class="text-gray-400 text-[8pt]">•</span>
+                            <span class="font-bold text-[10.5pt] text-gray-900">${partE.title || 'Just for Fun'}</span>
+                            <span class="ml-auto text-[8pt] font-bold text-gray-600 shrink-0">☕ 남는 시간에 · 주제와 상관없이 가볍게</span>
+                        </div>
+                        <div class="space-y-1 pt-0.5 pl-1">
+                            ${partE_Questions.map(q => `
+                                <div class="text-[10.4pt] text-gray-950 leading-[1.5] font-semibold flex items-start gap-2.5">
+                                    <span class="font-mono font-black text-[10.5pt] text-gray-950 shrink-0 w-7">${q.num}.</span>
+                                    <span>${q.text}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>` : ''}
 
                     <div class="pt-3 mt-auto shrink-0 flex items-center justify-between text-[8.2pt] text-gray-600 font-medium border-t border-gray-300">
                         <div class="flex items-center gap-1.5">
