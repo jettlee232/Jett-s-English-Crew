@@ -1147,9 +1147,9 @@
 
                         <!-- Discreet Action Buttons for Leader (Visible only in Leader Mode) -->
                         <div id="leaderSeatingActions" class="hidden items-center gap-1 opacity-90 hover:opacity-100 transition-opacity flex-wrap">
-                            <button id="btnSeatingOrderModeToggle" onclick="requestToggleSeatingOrderWithPin()" class="flex items-center justify-center px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80 font-bold text-xs shadow-sm transition active:scale-95 whitespace-nowrap gap-1 cursor-pointer" title="1부/2부 매칭 순서 전환 (믹스우선 ⇄ 또래우선)">
+                            <button id="btnSeatingOrderModeToggle" onclick="requestToggleSeatingOrderWithPin()" class="flex items-center justify-center px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80 font-bold text-xs shadow-sm transition active:scale-95 whitespace-nowrap gap-1 cursor-pointer" title="1부 매칭 방식 전환 (믹스 ⇄ 또래) · 2부는 늘 덜 만난 분끼리">
                                 <i class="fa-solid fa-arrows-split-up-and-left text-[10px] text-amber-400"></i>
-                                <span id="seatingModeBtnText">믹스→또래</span>
+                                <span id="seatingModeBtnText">1부 믹스</span>
                             </button>
                             <button id="btnSeatingAddMember" onclick="openSeatingAddMemberModal()" class="flex items-center justify-center px-2 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition active:scale-95 whitespace-nowrap gap-1 cursor-pointer" title="오늘 참석자 추가 / 게스트 등록">
                                 <i class="fa-solid fa-user-plus text-[10px]"></i>
@@ -1227,7 +1227,7 @@
                                 <span class="text-blue-400 font-bold mt-0.5"><i class="fa-solid fa-arrows-rotate"></i></span>
                                 <div>
                                     <strong class="text-zinc-200 block mb-0.5">새로운 대화 상대</strong>
-                                    1부는 최근 만났던 분보다 오랜만에 만나는 분을 가장 먼저 고려해 매칭하고, 2부는 1부에 함께 앉지 않았던 분을 우선 매칭해 대화 상대를 바꿔 드립니다.
+                                    1부는 최근 만났던 분보다 오랜만에 만나는 분을 가장 먼저 고려해 매칭하고, 2부는 세대와 상관없이 지금까지(오늘 1부 포함) 덜 만난 분끼리 가장 먼저 앉혀 대화 상대를 바꿔 드립니다.
                                 </div>
                             </div>
                             <div class="flex items-start gap-2.5 bg-zinc-900/80 border border-zinc-800/60 p-2.5 rounded-lg">
@@ -1241,7 +1241,7 @@
                                 <span class="text-amber-400 font-bold mt-0.5"><i class="fa-solid fa-scale-balanced"></i></span>
                                 <div>
                                     <strong class="text-zinc-200 block mb-0.5">세대 간 균형 및 공감대 페어링</strong>
-                                    1부에는 여러 세대가 한 테이블에서 고르게 어울리도록 섞고, 2부에는 가까운 세대끼리 모아 깊은 공감대를 형성하며 대화하실 수 있게 합니다.
+                                    1부에는 여러 세대가 한 테이블에서 고르게 어울리도록 섞고, 2부는 세대를 나누지 않고 새로운 대화 상대를 먼저 찾아 드립니다.
                                 </div>
                             </div>
                             <div class="flex items-start gap-2.5 bg-zinc-900/80 border border-zinc-800/60 p-2.5 rounded-lg">
@@ -1834,15 +1834,15 @@
                         <div class="grid grid-cols-2 gap-2 bg-zinc-950 p-1.5 rounded-xl border border-zinc-800">
                             <button type="button" id="btnModeMixFirst" onclick="setSeatingOrderMode('mix_first')" class="py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow active:scale-95">
                                 <i class="fa-solid fa-network-wired text-[11px]"></i>
-                                <span>1부 믹스 ➔ 2부 또래</span>
+                                <span>1부 믹스 ➔ 2부 새 짝</span>
                             </button>
                             <button type="button" id="btnModePeerFirst" onclick="setSeatingOrderMode('peer_first')" class="py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-transparent text-zinc-400 hover:text-zinc-200 active:scale-95">
                                 <i class="fa-solid fa-user-group text-[11px]"></i>
-                                <span>1부 또래 ➔ 2부 믹스</span>
+                                <span>1부 또래 ➔ 2부 새 짝</span>
                             </button>
                         </div>
                         <p id="seatingOrderModeDesc" class="text-[11px] text-zinc-500 mt-1 pl-1">
-                            • 1부는 다양한 세대를 골고루 섞고, 2부는 또래끼리 모여 토론합니다.
+                            • 1부는 다양한 세대를 골고루 섞고, 2부는 덜 만난 분끼리 모여 토론합니다.
                         </p>
                     </div>
 
@@ -3188,21 +3188,21 @@
                 if (isPeerFirst) {
                     btnMix.className = "py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-transparent text-zinc-400 hover:text-zinc-200 active:scale-95";
                     btnPeer.className = "py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow active:scale-95";
-                    if (modeDesc) modeDesc.innerText = "• 1부는 또래끼리 편안하게 모이고, 2부는 다양한 세대를 골고루 섞습니다.";
+                    if (modeDesc) modeDesc.innerText = "• 1부는 또래끼리 편안하게 모이고, 2부는 덜 만난 분끼리 모여 토론합니다.";
                     if (modeTag) {
                         modeTag.innerText = "또래우선 모드";
                         modeTag.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800/60";
                     }
-                    if (modeBtnText) modeBtnText.innerText = "또래→믹스";
+                    if (modeBtnText) modeBtnText.innerText = "1부 또래";
                 } else {
                     btnMix.className = "py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow active:scale-95";
                     btnPeer.className = "py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-transparent text-zinc-400 hover:text-zinc-200 active:scale-95";
-                    if (modeDesc) modeDesc.innerText = "• 1부는 다양한 세대를 골고루 섞고, 2부는 또래끼리 모여 토론합니다.";
+                    if (modeDesc) modeDesc.innerText = "• 1부는 다양한 세대를 골고루 섞고, 2부는 덜 만난 분끼리 모여 토론합니다.";
                     if (modeTag) {
                         modeTag.innerText = "기본 모드";
                         modeTag.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800/60";
                     }
-                    if (modeBtnText) modeBtnText.innerText = "믹스→또래";
+                    if (modeBtnText) modeBtnText.innerText = "1부 믹스";
                 }
             }
         }
@@ -3224,7 +3224,7 @@
                 localStorage.setItem('localTopicData', JSON.stringify(topicData));
                 renderSeatingPlan(isPart2Shuffle, true);
 
-                const label = nextMode === 'peer_first' ? '1부 또래 ➔ 2부 믹스' : '1부 믹스 ➔ 2부 또래';
+                const label = nextMode === 'peer_first' ? '1부 또래 ➔ 2부 새 짝' : '1부 믹스 ➔ 2부 새 짝';
                 showToast("🔄 매칭 순서가 [" + label + "] 모드로 전환되었습니다!", "info");
 
                 try {
@@ -3345,8 +3345,8 @@ ${ytUrl}
 자리를 자동으로 섞습니다.
 • 1부는 최대한 다양하게
   (세대·성비 고루 섞기)
-• 2부는 또래끼리 모아
-  공감대 형성
+• 2부는 덜 만난 분끼리
+  새로 짝짓기
 • 처음 오신 분은 리더가 있는
   1번 테이블
 • 테이블당 3~4인
@@ -3940,6 +3940,53 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
                 console.error(err);
                 showToast("적립 중 오류가 발생했습니다.", "error");
             }
+        };
+
+        // 잘못 누른 적립 되돌리기: 적립된 이름을 다시 고르면 나오는 단추. 리더 비밀번호 뒤에만 돈다.
+        // 당근 -1 · 오늘 적립 표시 해제 · 내역에 「… 적립 취소」 줄을 더한다(coinHistory 는 arrayUnion 만).
+        // lastAttendedAt(당근 만료 기준일)은 적립 때 덮인 옛 값을 알 수 없어 그대로 둔다.
+        // lastAction 에 '취소'를 쓰면 리더 패널 상태 배지가 「취소 / 미참」으로 읽으므로 '되돌림'으로 쓴다.
+        window.cancelCheckIn = function() {
+            const mode = activeMode;
+            if (mode !== 'ontime' && mode !== 'review') return;
+            if (!isKioskRegistered) {
+                showToast("현장 아이패드 키오스크 기기에서만 적립을 취소할 수 있습니다.", "warning");
+                return;
+            }
+            const memberId = selectedMemberId;
+            const flag = mode === 'ontime' ? 'checkedInOnTime' : 'checkedInReview';
+            const label = mode === 'ontime' ? '제시간 도착' : '후기 작성';
+            const run = async () => {
+                const member = membersData.find(m => m.id === memberId);
+                if (!member || !member[flag]) return;   // 그사이 이미 취소됐으면 두 번 빼지 않는다
+
+                const prevCoins = member.coins || 0;
+                const newCoins = Math.max(0, prevCoins - 1);
+                const now = new Date().toISOString();
+                const action = `${label} 적립 되돌림`;
+
+                member.coins = newCoins;
+                const tx = appendCoinHistory(member, prevCoins, newCoins, `${label} 적립 취소`, 'admin');
+                member[flag] = false;
+                member.lastAction = action;
+                member.updatedAt = now;
+                const memberName = member.name;
+                persistMembers([...membersData]);
+
+                showToast(`↩️ ${memberName}님 ${label} 적립을 취소했습니다 (현재 ${newCoins}당근)`, "info");
+                selectedMemberId = null;
+                renderUI();
+
+                try {
+                    const updatePayload = { coins: newCoins, [flag]: false, lastAction: action, updatedAt: now };
+                    if (tx) updatePayload.coinHistory = arrayUnion(tx);
+                    await updateDoc(doc(membersCollectionRef, memberId), updatePayload);
+                } catch (e) {
+                    console.warn("적립 취소 동기화 실패 (로컬은 저장됨):", e);
+                }
+            };
+            if (isLeaderAuthenticated) run();
+            else openCustomPinModal(`🔒 ${label} 적립 취소 (비밀번호 확인)`, run);
         };
 
         let isLeaderAuthenticated = isTrustedLeaderDevice;
@@ -5749,7 +5796,7 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
                         isSelected 
                             ? 'name-tile-selected' 
                             : isDone 
-                                ? 'bg-zinc-900/80 border-zinc-800 text-zinc-500 cursor-default opacity-60' 
+                                ? 'bg-zinc-900/80 border-zinc-800 text-zinc-500 cursor-pointer opacity-60' 
                                 : 'bg-zinc-900 border-zinc-800 text-zinc-100 hover:border-zinc-700 hover:bg-zinc-800 shadow-sm'
                     } active:scale-95">
                         <span class="truncate leading-tight text-sm sm:text-base lg:text-lg whitespace-nowrap font-bold">${esc(m.name || '미지정')}</span>
@@ -5789,7 +5836,19 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
                 if (activeMode === 'review' && selectedMember.checkedInReview) isAlreadyDone = true;
             }
 
-            if (activeMode === 'ontime') {
+            if (isAlreadyDone) {
+                const doneLabel = activeMode === 'ontime' ? '제시간 도착' : '후기 작성';
+                container.innerHTML = `
+                    <div class="w-full bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-6 text-center space-y-3">
+                        <p class="text-sm sm:text-base font-bold text-zinc-200"><span class="text-white">${esc(selectedMember.name || '')}</span>님은 오늘 ${doneLabel} 적립을 이미 받았습니다.</p>
+                        <button onclick="cancelCheckIn()" class="w-full min-h-[52px] rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-rose-500/50 text-rose-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer transition active:scale-95">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>${doneLabel} 적립 취소 (−1 당근)</span>
+                        </button>
+                        <p class="text-xs text-zinc-500">잘못 누른 적립일 때만 눌러 주세요.</p>
+                    </div>
+                `;
+            } else if (activeMode === 'ontime') {
                 container.innerHTML = `
                     <button onclick="checkInOnTime(event)" class="btn-3d-blue ${(!selectedMemberId || isAlreadyDone) ? 'btn-disabled' : ''} w-full rounded-2xl py-6 sm:py-8 px-4 flex flex-col items-center justify-center text-center cursor-pointer transition">
                         <span class="text-lg sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight whitespace-nowrap flex items-center gap-2">
@@ -5896,33 +5955,45 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
         }
 
         // =========================================================================
-        // 🎯 스마트 테이블 배치 (2026-10-06 리더 확정)
+        // 🎯 스마트 테이블 배치 (1부 2026-10-06 · 2부 2026-12-19 리더 확정)
         //
         // 테이블은 3명 기준(floor(n/3)개). T1 = 리더 고정, 1부는 첫 참석자도 T1.
         // 우선순위 — 위가 셀수록 강하다. 숫자는 이 상수들에만 둔다.
         //   1부 믹스: 시니어(50대+) 테이블당 1명 > 남녀 최소 1명씩 > 재회 회피 > 같은 연령대 회피
-        //   2부 또래: 테이블 연령폭 인접 세대(20~30, 30~40 …) 이내 > 남녀 최소 1명씩 > 1부 동석·재회 회피
-        // 시니어끼리 2부에서 모이는 걸 꺼려 해서 1부에서라도 젊은 세대와 섞는 게 최우선이다.
+        //   1부 또래(순서 모드 peer_first): 테이블 연령폭 인접 세대 이내 > 남녀 최소 1명씩 > 재회 회피
+        //   2부 섞기: 세대는 보지 않는다. 덜 만난 사람끼리 > 남녀 최소 1명씩.
+        //     만난 횟수 = 지난 모임 이력 + 오늘 1부에 같은 테이블이면 1회.
+        //     W_FRESH_MET 한 단위가 모든 테이블 성비 점수 합보다 커서 성비는 만남이 같을 때만 가른다.
         // =========================================================================
         const SENIOR_AGE = 50;          // 이 연령대 이상을 1부에서 흩는다
-        const W_SENIOR = 100000;        // 1부: 한 테이블 시니어 2명째부터 1명당
-        const W_SPAN = 100000;          // 2부: 테이블 연령폭이 10년을 넘을 때 10년당
+        const W_SENIOR = 100000;        // 1부 믹스: 한 테이블 시니어 2명째부터 1명당
+        const W_SPAN = 100000;          // 1부 또래: 테이블 연령폭이 10년을 넘을 때 10년당
+        const W_FRESH_MET = 1000000;    // 2부: 만난 횟수² 계수 (오늘 1부 동석 포함)
         const W_GENDER = 20000;         // 공통: 한 성별만 있는 테이블
-        const W_PART1_DUP = 3000;       // 2부: 1부에 같은 테이블이었던 쌍
-        const W_SAME_AGE = 3000;        // 1부: 같은 연령대 쌍
-        const W_MET = 1200;             // 공통: 만난 횟수² 계수 (1회 1200 / 2회 4800 / 3회 10800)
-        const W_SPAN_ADJ = 300;         // 2부: 인접 세대 섞임 (같은 세대면 더 좋다)
+        const W_SAME_AGE = 3000;        // 1부 믹스: 같은 연령대 쌍
+        const W_MET = 1200;             // 1부: 만난 횟수² 계수 (1회 1200 / 2회 4800 / 3회 10800)
+        const W_SPAN_ADJ = 300;         // 1부 또래: 인접 세대 섞임 (같은 세대면 더 좋다)
 
         function seatAge(m) { return parseInt(m.ageGroup, 10) || 30; }   // "20대" → 20
         function isLeaderMember(m) { return !!(m.isLeader || (m.name || '').includes('Jett')); }
 
-        function seatingTableCost(tbl, peer, p1TableOf) {
+        function seatingTableCost(tbl, peer, isPart2, p1TableOf) {
             if (tbl.length === 0) return 0;
             let c = 0;
-            const ages = tbl.map(seatAge);
             const males = tbl.filter(m => m.gender === 'M').length;
             if (tbl.length >= 2 && (males === 0 || males === tbl.length)) c += W_GENDER;
             c += Math.abs(2 * males - tbl.length) * 50;
+            if (isPart2) {
+                for (let i = 0; i < tbl.length; i++) {
+                    const t = p1TableOf.get(tbl[i].id);
+                    for (let j = i + 1; j < tbl.length; j++) {
+                        const met = getPairMeetingCount(tbl[i], tbl[j]) + (t !== undefined && t === p1TableOf.get(tbl[j].id) ? 1 : 0);
+                        c += met * met * W_FRESH_MET;
+                    }
+                }
+                return c;
+            }
+            const ages = tbl.map(seatAge);
             if (peer) {
                 const span = Math.max(...ages) - Math.min(...ages);
                 if (span > 10) c += (span - 10) / 10 * W_SPAN;
@@ -5936,8 +6007,6 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
                     if (!peer && ages[i] === ages[j]) c += W_SAME_AGE;
                     const met = getPairMeetingCount(tbl[i], tbl[j]);
                     c += met * met * W_MET;
-                    const t = p1TableOf.get(tbl[i].id);
-                    if (t !== undefined && t === p1TableOf.get(tbl[j].id)) c += W_PART1_DUP;
                 }
             }
             return c;
@@ -5984,7 +6053,7 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
 
             const p1TableOf = new Map();
             if (isPart2 && part1SeatingSnapshot) part1SeatingSnapshot.forEach((tbl, i) => tbl.forEach(m => p1TableOf.set(m.id, i)));
-            const cost = tbl => seatingTableCost(tbl, peer, p1TableOf);
+            const cost = tbl => seatingTableCost(tbl, peer, isPart2, p1TableOf);
 
             // 무작위 시작 → 두 사람 맞바꾸기로 더 나빠지지 않을 때까지 개선. 시작점을 바꿔 여러 번 돌려 최선을 고른다.
             let best = null, bestCost = Infinity;
@@ -6021,10 +6090,10 @@ https://jettlee232.github.io/Jett-s-English-Crew/#tab3
             return best;
         }
 
-        // 순서 모드: mix_first(기본) = 1부 믹스 → 2부 또래, peer_first = 반대
+        // 순서 모드는 1부만 가른다: mix_first(기본) = 1부 믹스, peer_first = 1부 또래. 2부는 늘 덜 만난 사람끼리.
         function calculateSmartSeatingPlan(todayMembers, isShuffle = false) {
             const isPeerFirst = (topicData && topicData.seatingOrderMode === "peer_first");
-            return generateSeatingPlan(todayMembers, isShuffle !== isPeerFirst, isShuffle);
+            return generateSeatingPlan(todayMembers, !isShuffle && isPeerFirst, isShuffle);
         }
 function renderSeatingPlan(isShuffle = false, forceNew = false) {
             const container = document.getElementById('seatingGrid');
@@ -6225,11 +6294,7 @@ function renderSeatingPlan(isShuffle = false, forceNew = false) {
                         criteriaBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span><span class="text-zinc-400 font-medium">1부:</span><strong class="text-blue-300 font-semibold">첫 만남 & 다양한 관점 믹스</strong>';
                     }
                 } else {
-                    if (isPeerFirst) {
-                        criteriaBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span><span class="text-zinc-400 font-medium">2부:</span><strong class="text-blue-300 font-semibold">다양한 관점 믹스 & 심층 토론</strong>';
-                    } else {
-                        criteriaBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span><span class="text-zinc-400 font-medium">2부:</span><strong class="text-indigo-300 font-semibold">또래 공감 & 심층 토론</strong>';
-                    }
+                    criteriaBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span><span class="text-zinc-400 font-medium">2부:</span><strong class="text-blue-300 font-semibold">덜 만난 분과 새 짝 & 심층 토론</strong>';
                 }
             }
 
@@ -6744,11 +6809,7 @@ function renderSeatingPlan(isShuffle = false, forceNew = false) {
             requireLeaderAuth(() => {
                 playShuffleSound();
                 renderSeatingPlan(true, true);
-                const isPeerFirst = (topicData && topicData.seatingOrderMode === 'peer_first');
-                const toastMsg = isPeerFirst 
-                    ? "🔀 다양한 세대를 섞은 2부 배치가 완료되었습니다!" 
-                    : "🔀 비슷한 세대끼리 모은 2부 배치가 완료되었습니다!";
-                showToast(toastMsg, "info");
+                showToast("🔀 덜 만난 분끼리 모은 2부 배치가 완료되었습니다!", "info");
             });
         };
 
